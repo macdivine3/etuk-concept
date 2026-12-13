@@ -1,204 +1,283 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { AnimatePresence, animate, motion } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Video, ShieldCheck, FileCheck2, MousePointerClick } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, BadgeCheck, Video, ShieldCheck, FileCheck2, Search, MessageCircle } from 'lucide-react'
 import { Nav } from '@/components/Nav'
 import { Footer } from '@/components/Footer'
-import { Skyline, WINDOW_COUNT } from '@/components/Skyline'
-import { StaySheet } from '@/components/StaySheet'
-import { StayCard } from '@/components/StayCard'
-import { ModeSwitch } from '@/components/ModeSwitch'
 import { Photo } from '@/components/Photo'
-import { campuses, cities, reviews, stays, staysFor, type Mode, type Stay } from '@/data/stays'
+import { Crest } from '@/components/Logo'
+import { campuses, cities, reviews, stayById, staysFor, fromPrice, nairaShort, naira, per, WHATSAPP, type Mode } from '@/data/stays'
 import { still } from '@/lib/still'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-function useWide() {
-  const q = '(min-width: 1024px)'
-  const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches)
-  useEffect(() => {
-    const m = matchMedia(q)
-    const on = () => setWide(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [])
-  return wide
-}
-
-function Count({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const prev = useRef(still ? value : 0)
-  useEffect(() => {
-    const from = prev.current
-    prev.current = value
-    if (still) {
-      if (ref.current) ref.current.textContent = String(value)
-      return
-    }
-    const c = animate(from, value, { duration: 1.1, ease, onUpdate: (v) => ref.current && (ref.current.textContent = String(Math.round(v))) })
-    return () => c.stop()
-  }, [value])
-  return <span ref={ref} className="num">{still ? value : 0}</span>
-}
-
-function Hero() {
-  const [mode, setMode] = useState<Mode>('law')
-  const list = mode === 'law' ? campuses : cities
-  const [placeId, setPlaceId] = useState('bwari')
-  const place = list.find((p) => p.id === placeId) ?? list[0]
-  const [open, setOpen] = useState<Stay | null>(null)
-  const wide = useWide()
-  const near = staysFor(place.id)
-  const lit = Math.min(WINDOW_COUNT - 4, Math.round(8 + (place.count / 242) * 26))
-
-  const switchMode = (m: Mode) => {
-    setMode(m)
-    setPlaceId(m === 'law' ? 'bwari' : 'lekki')
-  }
-
-  return (
-    <section className="relative overflow-hidden">
-      <Nav overlay />
-      <div className="mx-auto grid h-[100svh] max-h-[960px] min-h-[640px] max-w-[1240px] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] lg:h-auto lg:max-h-none lg:min-h-[100svh] px-5 pb-5 pt-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[1fr] lg:items-center lg:gap-12 lg:px-8 lg:pb-10">
-        {/* copy */}
-        <div className="lg:row-start-1">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.h1
-              key={mode}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.35, ease }}
-              className="display text-[clamp(30px,8.6vw,40px)] leading-[1.05] lg:text-[clamp(52px,5.2vw,76px)]"
-            >
-              {mode === 'law' ? <>Your room near campus, <em className="not-italic text-lamp">lights on.</em></> : <>Your stay in the city, <em className="not-italic text-lamp">lights on.</em></>}
-            </motion.h1>
-          </AnimatePresence>
-          <p className="mt-3 hidden max-w-[44ch] text-[17px] leading-relaxed text-haze lg:block">
-            Every apartment on Etuk is visited by a person before it's listed. Pick a {mode === 'law' ? 'campus' : 'city'} and watch what's free tonight light up.
-          </p>
-          <ModeSwitch mode={mode} onChange={switchMode} className="mt-4 lg:mt-7" />
-
-          {/* desktop panel */}
-          <div className="hidden lg:block">
-            <Panel list={list} placeId={place.id} setPlaceId={setPlaceId} place={place} mode={mode} />
-          </div>
-        </div>
-
-        {/* building */}
-        <div className="relative -mx-5 min-h-0 lg:mx-0 lg:row-start-1 lg:h-[min(640px,80svh)] lg:[mask-image:radial-gradient(ellipse_75%_80%_at_50%_55%,#000_60%,transparent_100%)]">
-          <Skyline lit={lit} seed={place.id} hotspots={Math.min(3, Math.max(1, near.length))} onPick={(i) => setOpen(near[i % near.length] ?? stays[0])} className="h-full w-full" fit={wide ? 'meet' : 'slice'} />
-          <p className="pointer-events-none absolute left-5 top-3 inline-flex items-center gap-1.5 rounded-full bg-night/70 px-3 py-1.5 text-[12.5px] font-medium text-haze backdrop-blur lg:left-4">
-            <MousePointerClick size={14} className="text-lamp" /> Tap a glowing window
-          </p>
-        </div>
-
-        {/* mobile panel */}
-        <div className="lg:hidden">
-          <Panel list={list} placeId={place.id} setPlaceId={setPlaceId} place={place} mode={mode} />
-        </div>
-      </div>
-      <StaySheet s={open} onClose={() => setOpen(null)} />
-    </section>
-  )
-}
-
-function Panel({ list, placeId, setPlaceId, place, mode }: { list: typeof campuses; placeId: string; setPlaceId: (s: string) => void; place: (typeof campuses)[number]; mode: Mode }) {
-  return (
-    <div className="mt-3 lg:mt-8">
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="radiogroup" aria-label={mode === 'law' ? 'Campus' : 'City'}>
-        {list.map((p) => (
-          <button key={p.id} type="button" role="radio" aria-checked={p.id === placeId} onClick={() => setPlaceId(p.id)} className={`chip ${p.id === placeId ? 'bg-lamp text-night' : 'bg-night-3 text-cream ring-1 ring-inset ring-cream/10 hover:bg-night-4'}`}>
-            {p.name}
-          </button>
-        ))}
-      </div>
-      <p className="mt-4 text-[16px] text-haze">
-        <span className="display text-[30px] text-cream"><Count value={place.count} /></span>{' '}
-        verified apartments {mode === 'law' ? 'near' : 'in'} <span className="font-semibold text-cream">{place.name}</span>
-        <span className="ml-2 rounded-full bg-cream/[0.07] px-2 py-0.5 align-middle text-[11px] font-semibold uppercase tracking-wider text-haze-2">Sample</span>
-      </p>
-      <Link id="hero-cta" to={`/stays?mode=${mode}&place=${place.id}`} className="btn-lamp mt-4 w-full lg:w-auto">
-        See apartments {mode === 'law' ? 'near' : 'in'} {place.name} <ArrowRight size={19} />
-      </Link>
-    </div>
-  )
-}
-
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   return (
-    <motion.div initial={still ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, ease, delay }} className={className}>
+    <motion.div initial={still ? false : { opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.8, ease, delay }} className={className}>
       {children}
     </motion.div>
   )
 }
 
-function How() {
-  const steps = [
-    { t: 'Pick your campus', d: 'Every Law School campus, plus shortlets in Abuja, Lagos and Port Harcourt. Filter by price, power and walking time.' },
-    { t: 'See it, really', d: 'Each apartment is visited by an Etuk agent. Real photos, a dated check, and a live video tour on request.' },
-    { t: 'Pay a deposit, get keys', d: 'Reserve with a deposit online. Your receipt arrives instantly, and the caretaker meets you on move-in day.' },
-  ]
+/* 1 · Hero: says plainly what Etuk is, with the search right there */
+function Hero() {
+  const nav = useNavigate()
+  const [mode, setMode] = useState<Mode>('law')
+  const list = mode === 'law' ? campuses : cities
+  const [place, setPlace] = useState('bwari')
+  const go = () => nav(`/stays?mode=${mode}&place=${place}`)
   return (
-    <section className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
-      <Reveal><h2 className="display max-w-[16ch] text-[clamp(34px,7vw,60px)] leading-[1.04]">From far away to your own door in three steps.</h2></Reveal>
-      <ol className="mt-10 grid gap-4 md:grid-cols-3">
-        {steps.map((s, i) => (
-          <Reveal key={s.t} delay={i * 0.08}>
-            <li className="card h-full p-6">
-              <div className="flex gap-1.5" aria-hidden="true">
-                {[0, 1, 2].map((j) => <span key={j} className={`h-4 w-4 rounded-[4px] ${j <= i ? 'bg-lamp shadow-[0_0_14px_rgba(255,181,71,.6)]' : 'bg-night-4'}`} />)}
+    <section className="relative flex min-h-[100svh] flex-col">
+      <Photo src="/images/hero-compound.jpg" alt="A calm apartment building in a gated compound at sunset" priority className="!absolute inset-0" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,48,42,.55)_0%,rgba(22,48,42,.25)_35%,rgba(22,48,42,.7)_100%)]" />
+      <Nav overlay />
+      <div className="relative mx-auto flex w-full max-w-[1240px] flex-1 flex-col items-center justify-center px-5 pb-10 pt-24 text-center text-paper lg:px-8">
+        <motion.div initial={still ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease }} className="flex flex-col items-center">
+          <Crest size={44} light />
+          <h1 className="display mt-5 text-[clamp(46px,12.5vw,112px)] leading-[0.95]">Find a room near<br />Law School.</h1>
+          <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-paper/90 [text-wrap:balance] lg:text-[19px]">
+            Etuk helps Law School students find safe, checked apartments close to their campus. See the room, pay a deposit online, move in.
+          </p>
+        </motion.div>
+
+        <motion.div initial={still ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: 0.15 }} className="mt-8 w-full max-w-[720px] rounded-[28px] bg-paper p-2 text-left text-forest shadow-[0_24px_60px_-20px_rgba(0,0,0,.45)]">
+          <div className="flex gap-1 p-1" role="radiogroup" aria-label="What do you need">
+            {(['law', 'short'] as Mode[]).map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => { setMode(m); setPlace(m === 'law' ? 'bwari' : 'abuja') }} className={`h-9 rounded-full px-4 text-[14px] font-semibold transition-colors ${mode === m ? 'bg-forest text-paper' : 'text-forest-2 hover:text-forest'}`}>
+                {m === 'law' ? 'Law School rooms' : 'Shortlets'}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-col gap-2 p-1 sm:flex-row">
+            <label className="flex flex-1 flex-col rounded-[20px] px-4 py-2 ring-1 ring-inset ring-forest/10 focus-within:ring-2 focus-within:ring-clay">
+              <span className="text-[12px] font-semibold text-forest-2">{mode === 'law' ? 'Which campus?' : 'Which city?'}</span>
+              <select value={place} onChange={(e) => setPlace(e.target.value)} className="-ml-1 h-8 bg-transparent text-[17px] font-semibold outline-none">
+                {list.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.region}</option>)}
+              </select>
+            </label>
+            <button id="hero-cta" type="button" onClick={go} className="btn-clay h-[60px] rounded-[20px] px-7 text-[16px]"><Search size={18} /> Find a room</button>
+          </div>
+        </motion.div>
+        <p className="mt-4 text-[13.5px] text-paper/75">Every room is visited by an Etuk agent before it’s listed.</p>
+      </div>
+    </section>
+  )
+}
+
+/* 2 · What we do, in one line */
+function Intro() {
+  return (
+    <section className="mx-auto max-w-[900px] px-5 py-24 text-center lg:py-32">
+      <Reveal>
+        <h2 className="display text-[clamp(40px,8vw,76px)]">We check the room,<br />so you don’t have to travel.</h2>
+        <p className="mx-auto mt-6 max-w-[56ch] text-[17px] leading-relaxed text-forest-2">
+          Getting into Law School is hard enough. Finding a room in a city you don’t know shouldn’t be. Etuk lists apartments near four Law School campuses. We visit every one, tell you the truth about light, water and security, and hold it for you with a small deposit.
+        </p>
+      </Reveal>
+    </section>
+  )
+}
+
+/* 3 · Campus fan carousel */
+function Campuses() {
+  const [i, setI] = useState(0)
+  const go = (n: number) => setI(Math.max(0, Math.min(campuses.length - 1, n)))
+  return (
+    <section className="overflow-hidden pb-24">
+      <Reveal className="px-5 text-center">
+        <h2 className="display text-[clamp(38px,7.5vw,68px)]">Pick your campus</h2>
+        <p className="mt-2 text-[16px] text-forest-2">See the rooms near where you’ll study.</p>
+        <div className="no-scrollbar mx-auto mt-6 flex max-w-max gap-1.5 overflow-x-auto" role="tablist" aria-label="Campus">
+          {campuses.map((c, k) => (
+            <button key={c.id} type="button" role="tab" aria-selected={k === i} onClick={() => go(k)} className={`chip ${k === i ? 'chip-on' : 'chip-off'}`}>{c.name}</button>
+          ))}
+        </div>
+      </Reveal>
+
+      <motion.div
+        className="relative mx-auto mt-10 h-[470px] max-w-[1240px] touch-pan-y sm:h-[500px]"
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.15}
+        onDragEnd={(_, info) => (info.offset.x < -50 ? go(i + 1) : info.offset.x > 50 ? go(i - 1) : null)}
+      >
+        {campuses.map((c, k) => {
+          const off = k - i
+          const a = Math.abs(off)
+          const n = staysFor(c.id).length
+          return (
+            <motion.article
+              key={c.id}
+              className="absolute left-1/2 top-0 w-[min(76vw,340px)] rounded-[8px] bg-paper p-3 shadow-[0_18px_40px_-18px_rgba(30,58,50,.35)]"
+              style={{ zIndex: 10 - a, translateX: '-50%' }}
+              initial={false}
+              animate={{ x: `${off * 82}%`, y: a * 30, rotate: off * 9, scale: 1 - a * 0.05, opacity: a > 2 ? 0 : 1 - a * 0.12 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 30 }}
+              onClick={() => off !== 0 && go(k)}
+              aria-hidden={off !== 0}
+            >
+              <div className="relative overflow-hidden rounded-[4px]">
+                <Photo src={c.photo} alt={`${c.name}, ${c.region}`} className="aspect-[4/3]" />
+                <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-2.5 py-1 text-[12px] font-semibold">{c.region}</span>
               </div>
-              <h3 className="display mt-6 text-[26px]">{s.t}</h3>
-              <p className="mt-2 text-[15.5px] leading-relaxed text-haze">{s.d}</p>
-            </li>
-          </Reveal>
-        ))}
-      </ol>
+              <div className="px-2 pb-2 pt-4">
+                <h3 className="display text-[34px]">{c.name}</h3>
+                <p className="mt-1 text-[14.5px] leading-relaxed text-forest-2">{c.blurb}</p>
+                <div className="mt-4 flex items-center justify-between border-t border-forest/10 pt-3">
+                  <span className="text-[13.5px] text-forest-2"><span className="num font-semibold text-forest">{n} rooms</span> · from <span className="num font-semibold text-forest">{nairaShort(fromPrice(c.id))}</span></span>
+                  {off === 0 && <Link to={`/stays?mode=law&place=${c.id}`} className="inline-flex items-center gap-1 text-[14px] font-semibold text-clay hover:text-clay-dark">See rooms <ArrowRight size={16} /></Link>}
+                </div>
+              </div>
+            </motion.article>
+          )
+        })}
+      </motion.div>
+
+      <div className="mt-2 flex items-center justify-center gap-4">
+        <button type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous campus" className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-inset ring-forest/25 transition-opacity disabled:opacity-30"><ArrowLeft size={18} /></button>
+        <span className="num text-[13px] text-forest-2">0{i + 1}</span>
+        <span className="h-px w-16 bg-forest/20"><span className="block h-px bg-forest transition-all" style={{ width: `${((i + 1) / campuses.length) * 100}%` }} /></span>
+        <span className="num text-[13px] text-forest-2">0{campuses.length}</span>
+        <button type="button" onClick={() => go(i + 1)} disabled={i === campuses.length - 1} aria-label="Next campus" className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-inset ring-forest/25 transition-opacity disabled:opacity-30"><ArrowRight size={18} /></button>
+      </div>
     </section>
   )
 }
 
-function Featured() {
-  const list = staysFor('bwari').concat(stays.filter((s) => s.place === 'lagos' || s.place === 'agbani'))
+/* 4 · Mood band */
+function Mood() {
   return (
-    <section className="py-4">
-      <div className="mx-auto flex max-w-[1240px] items-end justify-between gap-4 px-5 lg:px-8">
-        <h2 className="display text-[clamp(30px,6vw,48px)] leading-tight">Lit up near campus</h2>
-        <Link to="/stays?mode=law" className="mb-2 hidden items-center gap-1 text-[15px] font-semibold text-lamp hover:text-lamp-glow sm:inline-flex">See all <ArrowRight size={17} /></Link>
-      </div>
-      <div className="no-scrollbar mx-auto mt-6 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 lg:px-8">
-        {list.map((s) => <StayCard key={s.id} s={s} className="w-[78vw] max-w-[320px] shrink-0 snap-start" />)}
+    <section className="relative h-[72svh] min-h-[440px]">
+      <Photo src="/images/mood-student.jpg" alt="A law student reading by a bright window" className="!absolute inset-0" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,48,42,.75),rgba(22,48,42,.15)_70%)]" />
+      <div className="relative mx-auto flex h-full max-w-[1240px] items-end px-5 pb-14 lg:items-center lg:px-8 lg:pb-0">
+        <Reveal className="max-w-[560px] text-paper">
+          <h2 className="display text-[clamp(40px,7.5vw,72px)]">A quiet room.<br />Light at night.<br />Close to class.</h2>
+          <p className="mt-4 text-[17px] text-paper/85">That’s all you need to pass. Every listing tells you how it gets power: solar, inverter or generator.</p>
+        </Reveal>
       </div>
     </section>
   )
 }
 
+/* 5 · How it works: stacked card deck */
+const steps = [
+  { t: 'Pick your campus', d: 'Choose Bwari, Lagos, Agbani or Kano, and see the rooms near it.', bg: 'bg-paper', fg: 'text-forest' },
+  { t: 'See the room on video', d: 'Ask for a live video call. An Etuk agent walks you through the room and the compound.', bg: 'bg-sand', fg: 'text-forest' },
+  { t: 'Pay a small deposit', d: 'Hold the room online with a deposit. Your receipt comes to WhatsApp straight away.', bg: 'bg-clay', fg: 'text-paper' },
+  { t: 'Move in', d: 'Pay the rest when you arrive. The caretaker meets you with your keys.', bg: 'bg-forest', fg: 'text-paper' },
+]
+function How() {
+  const [order, setOrder] = useState([0, 1, 2, 3])
+  const next = () => setOrder((o) => [...o.slice(1), o[0]])
+  const top = order[0]
+  return (
+    <section id="how" className="scroll-mt-20 px-5 py-24 lg:py-32">
+      <div className="mx-auto grid max-w-[1100px] items-center gap-12 lg:grid-cols-2">
+        <Reveal>
+          <h2 className="display text-[clamp(40px,8vw,76px)]">How it works</h2>
+          <p className="mt-4 max-w-[42ch] text-[17px] leading-relaxed text-forest-2">Four simple steps, from your phone to your new room. Tap the cards to go through them.</p>
+          <ol className="mt-8 space-y-2">
+            {steps.map((s, k) => (
+              <li key={s.t}>
+                <button type="button" onClick={() => setOrder([k, ...[0, 1, 2, 3].filter((x) => x !== k)])} className={`flex min-h-[40px] items-center gap-3 text-left text-[16px] transition-colors ${top === k ? 'font-semibold text-forest' : 'text-forest-3 hover:text-forest-2'}`}>
+                  <span className="num w-6 text-[13px]">0{k + 1}</span> {s.t}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+        <div className="relative mx-auto h-[380px] w-[270px] sm:h-[400px] sm:w-[290px]">
+          {steps.map((s, k) => {
+            const pos = order.indexOf(k)
+            return (
+              <motion.button
+                key={s.t}
+                type="button"
+                onClick={next}
+                aria-label={pos === 0 ? `Step ${k + 1}: ${s.t}. Show next step` : undefined}
+                tabIndex={pos === 0 ? 0 : -1}
+                className={`absolute inset-0 flex flex-col rounded-[14px] p-6 text-left shadow-[0_20px_40px_-20px_rgba(30,58,50,.45)] ring-1 ring-inset ring-forest/10 ${s.bg} ${s.fg}`}
+                style={{ zIndex: 10 - pos }}
+                initial={false}
+                animate={{ rotate: [6, -3, -10, -16][pos], x: [0, -16, -30, -42][pos], y: [0, -6, -10, -12][pos] }}
+                transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+              >
+                <span className="num display self-end text-[22px] opacity-60">0{k + 1}</span>
+                <span className="display mt-auto text-[34px] leading-[1]">{s.t}</span>
+                <span className="mt-3 text-[15px] leading-relaxed opacity-85">{s.d}</span>
+              </motion.button>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* 6 · Featured rooms: numbered photo switcher */
+const featured = ['sunrise-court', 'adeola-studio', 'green-lodge'].map((id) => stayById(id)!)
+function Featured() {
+  const [i, setI] = useState(0)
+  const s = featured[i]
+  return (
+    <section className="bg-forest text-paper">
+      <div className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-[15px] font-semibold text-paper/75">Rooms students love</h2>
+          <div className="flex gap-1" role="tablist" aria-label="Featured rooms">
+            {featured.map((f, k) => (
+              <button key={f.id} type="button" role="tab" aria-selected={k === i} aria-label={f.title} onClick={() => setI(k)} className={`num h-11 w-11 rounded-full text-[14px] transition-colors ${k === i ? 'bg-paper text-forest' : 'text-paper/70 hover:text-paper'}`}>({k + 1})</button>
+            ))}
+          </div>
+        </div>
+        <div className="relative mt-8">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={s.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }} className="grid grid-cols-[0.7fr_2fr_0.7fr] items-center gap-3 lg:gap-5">
+              <Photo src={s.photos[1]} alt={`${s.title}, inside`} className="aspect-[3/4] rounded-[10px]" />
+              <Photo src={s.photos[0]} alt={`${s.title}, ${s.type}`} className="aspect-[4/3] rounded-[10px]" />
+              <Photo src={s.photos[2]} alt={`${s.title}, another view`} className="aspect-[3/4] rounded-[10px]" />
+            </motion.div>
+          </AnimatePresence>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.h3 key={s.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }} className="display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[clamp(40px,9vw,108px)] uppercase leading-[0.9] [text-shadow:0_4px_30px_rgba(0,0,0,.4)]">
+              {s.title}
+            </motion.h3>
+          </AnimatePresence>
+        </div>
+        <div className="mt-8 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <p className="max-w-[48ch] text-[16px] text-paper/80">{s.type} in {s.area}. {s.power}, {s.walk ? `${s.walk} minutes’ walk` : `${s.drive} minutes’ drive`} to campus. <span className="num font-semibold text-paper">{naira(s.price)}</span> {per(s)}.</p>
+          <Link to={`/stay/${s.id}`} className="btn-light shrink-0">See this room <ArrowRight size={18} /></Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* 7 · Trust: frosted panels over a room */
 function Trust() {
   const items = [
-    { icon: BadgeCheck, t: 'Visited in person', d: 'An Etuk agent checks every apartment, and each listing shows the date it was last visited.' },
-    { icon: Video, t: 'Live video tours', d: 'Parents and students far away can walk through the room on a video call before paying.' },
-    { icon: ShieldCheck, t: 'Deposit protected', d: 'If the apartment isn’t what you were shown, tell us within 48 hours of move-in for a full refund.' },
-    { icon: FileCheck2, t: 'Registered business', d: 'A CAC-registered company with an office you can visit. Receipts for every payment.' },
+    { icon: BadgeCheck, t: 'We visit every room', d: 'An Etuk agent checks each apartment in person. You can see the date of the last visit.' },
+    { icon: Video, t: 'See it on video first', d: 'Parents and students far away can see the room on a live video call before paying.' },
+    { icon: ShieldCheck, t: 'Your deposit is safe', d: 'If the room is not what we showed you, tell us within 48 hours of moving in and get all your money back.' },
+    { icon: FileCheck2, t: 'A real, registered company', d: 'Registered with CAC, with an office you can visit. You get a receipt for every payment.' },
   ]
   return (
-    <section id="trust" className="mx-auto max-w-[1240px] scroll-mt-20 px-5 py-20 lg:px-8 lg:py-28">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
-        <Reveal>
-          <h2 className="display text-[clamp(34px,7vw,60px)] leading-[1.04]">Why students and parents trust Etuk.</h2>
-          <div className="mt-8 rounded-[22px] bg-lamp/[0.08] p-6 ring-1 ring-inset ring-lamp/25">
-            <p className="display text-[22px] leading-snug">“We’re an independent housing platform, not part of the Nigerian Law School. We just make sure you have a good room near it.”</p>
-            <p className="mt-3 text-[14px] text-haze">Our promise, in plain words.</p>
-          </div>
+    <section id="trust" className="relative scroll-mt-20">
+      <Photo src="/images/trust-room.jpg" alt="A calm, clean apartment living room" className="!absolute inset-0" />
+      <div className="absolute inset-0 bg-forest/60" />
+      <div className="relative mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
+        <Reveal className="max-w-[640px] text-paper">
+          <h2 className="display text-[clamp(40px,8vw,76px)]">Why you can trust us</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-paper/90">Etuk is an independent housing company. We are not part of the Nigerian Law School. Our job is simple: make sure you get a good, safe room near it.</p>
         </Reveal>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {items.map(({ icon: I, t, d }, i) => (
-            <Reveal key={t} delay={i * 0.06}>
-              <div className="card h-full p-6">
-                <I size={24} className="text-lamp" />
-                <h3 className="mt-4 text-[18px] font-semibold">{t}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-haze">{d}</p>
+        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map(({ icon: I, t, d }, k) => (
+            <Reveal key={t} delay={k * 0.06}>
+              <div className="h-full rounded-[16px] bg-forest-deep/40 p-6 text-paper ring-1 ring-inset ring-paper/20 backdrop-blur-md">
+                <I size={24} />
+                <h3 className="display mt-5 text-[27px] leading-[1.05]">{t}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-paper/85">{d}</p>
               </div>
             </Reveal>
           ))}
@@ -208,50 +287,50 @@ function Trust() {
   )
 }
 
+/* 8 · Reviews */
 function Reviews() {
   return (
-    <section id="reviews" className="scroll-mt-20 bg-night-2 py-20 lg:py-28">
-      <div className="mx-auto max-w-[1240px] px-5 lg:px-8">
-        <Reveal>
-          <h2 className="display text-[clamp(32px,6.5vw,56px)] leading-tight">Moved in, lights on.</h2>
-          <p className="mt-2 text-[14px] text-haze-2">Sample reviews for this concept</p>
-        </Reveal>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {reviews.map((r, i) => (
-            <Reveal key={r.name} delay={i * 0.08}>
-              <figure className="card flex h-full flex-col bg-night p-6">
-                <blockquote className="text-[16.5px] leading-relaxed">“{r.text}”</blockquote>
-                <figcaption className="mt-auto flex items-center gap-3 pt-6">
-                  <Photo src={r.photo} alt={r.name} className="h-11 w-11 rounded-full" />
-                  <span><span className="block text-[15px] font-semibold">{r.name}</span><span className="block text-[13.5px] text-haze">{r.role}</span></span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
+    <section id="reviews" className="mx-auto max-w-[1240px] scroll-mt-20 px-5 py-24 lg:px-8 lg:py-32">
+      <Reveal className="text-center">
+        <h2 className="display text-[clamp(40px,8vw,76px)]">What students say</h2>
+        <p className="mt-2 text-[14px] text-forest-3">Sample reviews for this concept</p>
+      </Reveal>
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
+        {reviews.map((r, k) => (
+          <Reveal key={r.name} delay={k * 0.08}>
+            <figure className="card flex h-full flex-col p-7">
+              <blockquote className="display text-[23px] leading-[1.25]">“{r.text}”</blockquote>
+              <figcaption className="mt-auto flex items-center gap-3 pt-7">
+                <Photo src={r.photo} alt={r.name} className="h-12 w-12 rounded-full" />
+                <span><span className="block text-[15px] font-semibold">{r.name}</span><span className="block text-[13.5px] text-forest-2">{r.role}</span></span>
+              </figcaption>
+            </figure>
+          </Reveal>
+        ))}
       </div>
     </section>
   )
 }
 
+/* 9 · Shortlets */
 function Shortlets() {
   return (
-    <section className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
+    <section className="mx-auto max-w-[1240px] px-5 pb-24 lg:px-8 lg:pb-32">
       <Reveal>
-        <h2 className="display text-[clamp(32px,6.5vw,56px)] leading-tight">Not a student? Stay by the night.</h2>
-        <p className="mt-3 max-w-[48ch] text-[16.5px] text-haze">The same verified standard for business trips, weekends and visiting family.</p>
+        <h2 className="display text-[clamp(36px,7vw,64px)]">Not a student? Book a shortlet.</h2>
+        <p className="mt-3 max-w-[50ch] text-[16.5px] text-forest-2">Clean, checked apartments by the night for work trips, weekends and visiting family.</p>
       </Reveal>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {cities.map((c, i) => {
+        {cities.map((c, k) => {
           const s = staysFor(c.id)[0]
           return (
-            <Reveal key={c.id} delay={i * 0.06}>
-              <Link to={`/stays?mode=short&place=${c.id}`} className="group relative block overflow-hidden rounded-[22px]">
-                <Photo src={s?.photos[0] ?? '/images/apt-luxury.jpg'} alt={`Shortlet in ${c.name}`} className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-5">
-                  <p className="display text-[28px]">{c.name}</p>
-                  <p className="text-[14px] text-haze">{c.city} · <span className="num">{c.count}</span> stays</p>
+            <Reveal key={c.id} delay={k * 0.06}>
+              <Link to={`/stays?mode=short&place=${c.id}`} className="group relative block overflow-hidden rounded-[18px]">
+                <Photo src={c.photo} alt={`Shortlet in ${c.name}`} className="aspect-[4/5] transition-transform duration-700 group-hover:scale-[1.04] md:aspect-[3/4]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-forest-deep/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 text-paper">
+                  <p className="display text-[34px]">{c.name}</p>
+                  <p className="text-[14px] text-paper/80">{c.region} · from <span className="num">{s ? naira(s.price) : ''}</span> a night</p>
                 </div>
               </Link>
             </Reveal>
@@ -262,19 +341,26 @@ function Shortlets() {
   )
 }
 
-function Host() {
+/* 10 · Closing band */
+function Closing() {
+  const words = [...campuses.map((c) => c.name), ...campuses.map((c) => c.name)]
   return (
-    <section className="mx-auto max-w-[1240px] px-5 pb-24 lg:px-8">
-      <Reveal>
-        <div className="relative overflow-hidden rounded-[28px] bg-night-2 ring-1 ring-inset ring-cream/[0.07] md:grid md:grid-cols-2">
-          <Photo src="/images/keys-handover.jpg" alt="Apartment keys handed to a new tenant" className="aspect-[4/3] md:aspect-auto md:h-full" />
-          <div className="p-7 md:p-12">
-            <h2 className="display text-[clamp(30px,5.5vw,48px)] leading-tight">Own a flat near campus?</h2>
-            <p className="mt-3 text-[16.5px] leading-relaxed text-haze">List it on Etuk. We verify it, photograph it and fill it with law students every session, so you don’t chase tenants.</p>
-            <Link to="/host" className="btn-lamp mt-7">List your apartment <ArrowRight size={19} /></Link>
+    <section className="overflow-hidden bg-forest text-paper">
+      <div className="mx-auto max-w-[1000px] px-5 py-24 text-center lg:py-32">
+        <Reveal>
+          <h2 className="display text-[clamp(40px,8vw,80px)]">The new session starts soon.<br />Good rooms go first.</h2>
+          <p className="mx-auto mt-5 max-w-[46ch] text-[17px] text-paper/80">Book your room today, or send us a message. We reply on WhatsApp.</p>
+          <div className="mt-8 flex flex-col justify-center gap-2 sm:flex-row">
+            <Link to="/stays?mode=law" className="btn-clay">Find your room <ArrowRight size={18} /></Link>
+            <a href={WHATSAPP} target="_blank" rel="noreferrer" className="btn-line-light"><MessageCircle size={18} /> Chat on WhatsApp</a>
           </div>
+        </Reveal>
+      </div>
+      <div className="border-t border-paper/10 py-6" aria-hidden="true">
+        <div className="ticker flex w-max gap-10 whitespace-nowrap">
+          {[...words, ...words].map((w, k) => <span key={k} className="display text-[44px] text-paper/25">{w} <span className="text-clay">·</span></span>)}
         </div>
-      </Reveal>
+      </div>
     </section>
   )
 }
@@ -283,12 +369,15 @@ export default function Home() {
   return (
     <main>
       <Hero />
+      <Intro />
+      <Campuses />
+      <Mood />
       <How />
       <Featured />
       <Trust />
       <Reviews />
       <Shortlets />
-      <Host />
+      <Closing />
       <Footer />
     </main>
   )

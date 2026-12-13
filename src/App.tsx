@@ -6,7 +6,6 @@ import Home from './pages/Home'
 const Stays = lazy(() => import('./pages/Stays'))
 const Stay = lazy(() => import('./pages/Stay'))
 const Book = lazy(() => import('./pages/Book'))
-const Host = lazy(() => import('./pages/Host'))
 
 function ScrollTop() {
   const { pathname, hash } = useLocation()
@@ -28,7 +27,6 @@ export default function App() {
             <Route path="/stays" element={<Stays />} />
             <Route path="/stay/:id" element={<Stay />} />
             <Route path="/book/:id" element={<Book />} />
-            <Route path="/host" element={<Host />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Suspense>

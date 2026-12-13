@@ -1,35 +1,40 @@
-@import '@fontsource/young-serif';
+@import '@fontsource/libre-caslon-condensed/400.css';
+@import '@fontsource/libre-caslon-condensed/500.css';
+@import '@fontsource/libre-caslon-condensed/400-italic.css';
 @import '@fontsource-variable/figtree';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-night font-sans text-cream antialiased; font-feature-settings: 'ss01'; }
-  ::selection { background: #ffb547; color: #0b0e14; }
-  :focus-visible { outline: 2.5px solid #ffb547; outline-offset: 3px; border-radius: 6px; }
-  html { scrollbar-color: #2a3142 #0b0e14; }
+  html { -webkit-tap-highlight-color: transparent; scrollbar-color: #c9bda9 #f1ece4; }
+  body { @apply bg-cream font-sans text-forest antialiased; }
+  ::selection { background: #b0543f; color: #f8f5ef; }
+  :focus-visible { outline: 2.5px solid #b0543f; outline-offset: 3px; border-radius: 8px; }
   h1, h2, h3 { text-wrap: balance; }
 }
 
 @layer components {
-  .display { font-family: 'Young Serif', Georgia, serif; font-weight: 400; letter-spacing: -0.015em; }
+  .display { font-family: 'Libre Caslon Condensed', Georgia, serif; font-weight: 400; letter-spacing: -0.012em; line-height: 0.98; }
   .num { font-variant-numeric: tabular-nums lining-nums; }
-  .label { @apply text-[12px] font-semibold uppercase tracking-[0.12em]; }
-  .btn { @apply inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[16px] font-semibold transition-[transform,background-color,color] duration-150 active:scale-[0.97]; }
-  .btn-lamp { @apply btn bg-lamp text-night hover:bg-lamp-glow; box-shadow: 0 8px 30px -8px rgba(255, 181, 71, 0.55); }
-  .btn-ghost { @apply btn bg-cream/[0.07] text-cream ring-1 ring-inset ring-cream/15 hover:bg-cream/[0.12]; }
-  .card { @apply rounded-[22px] bg-night-2 ring-1 ring-inset ring-cream/[0.07]; }
-  .chip { @apply inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-semibold transition-colors; }
-  .field { @apply h-[52px] w-full rounded-2xl bg-night-3 px-4 text-[16px] text-cream outline-none ring-1 ring-inset ring-cream/10 placeholder:text-haze-2 focus:ring-2 focus:ring-lamp; }
+  .small-caps { @apply text-[11.5px] font-semibold uppercase tracking-[0.14em]; }
+  .btn { @apply inline-flex h-[50px] items-center justify-center gap-2 rounded-full px-6 text-[15.5px] font-semibold transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97]; }
+  .btn-clay { @apply btn bg-clay text-paper hover:bg-clay-dark; }
+  .btn-light { @apply btn bg-paper text-forest hover:bg-white; }
+  .btn-line { @apply btn text-forest ring-1 ring-inset ring-forest/20 hover:bg-forest/[0.05]; }
+  .btn-line-light { @apply btn text-paper ring-1 ring-inset ring-paper/40 hover:bg-paper/10; }
+  .card { @apply rounded-[18px] bg-paper ring-1 ring-inset ring-forest/[0.07]; }
+  .chip { @apply inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-medium transition-colors; }
+  .chip-on { @apply bg-forest text-paper; }
+  .chip-off { @apply bg-forest/[0.06] text-forest-2 hover:bg-forest/[0.1] hover:text-forest; }
+  .field { @apply h-[52px] w-full rounded-2xl bg-paper px-4 text-[16px] text-forest outline-none ring-1 ring-inset ring-forest/15 placeholder:text-forest-3 focus:ring-2 focus:ring-clay; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-
-.twinkle { animation: twinkle 3.6s ease-in-out infinite; }
-@keyframes twinkle { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+.ticker { animation: ticker 38s linear infinite; }
+@keyframes ticker { to { transform: translateX(-50%); } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -4,14 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        night: { DEFAULT: '#0B0E14', 2: '#121722', 3: '#1A2030', 4: '#2A3142' },
-        lamp: { DEFAULT: '#FFB547', glow: '#FFD58A', deep: '#E8952A' },
-        cream: '#F4EFE6',
-        haze: { DEFAULT: '#A3A9B5', 2: '#6E7584' },
-        leaf: '#7BD389',
+        cream: '#F1ECE4',
+        paper: '#F8F5EF',
+        forest: { DEFAULT: '#1E3A32', deep: '#16302A', 2: '#4B5F57', 3: '#7A8A83' },
+        clay: { DEFAULT: '#B0543F', dark: '#97442F' },
+        sand: '#D8C6A6',
       },
       fontFamily: {
-        serif: ['"Young Serif"', 'Georgia', 'serif'],
+        serif: ['"Libre Caslon Condensed"', 'Georgia', 'serif'],
         sans: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
       },
     },
