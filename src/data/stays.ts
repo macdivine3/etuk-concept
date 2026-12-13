@@ -72,37 +72,37 @@ export const stays: Stay[] = [
   {
     id: 'lagos-vi-studio', mode: 'law', place: 'lagos', title: 'Adeola Odeku studio', area: 'Victoria Island', type: 'Studio',
     price: 2400000, unit: 'session', deposit: 400000, walk: 8, power: '24h estate power', water: 'Treated, 24h', security: 'Estate, access card',
-    beds: 1, baths: 1, photos: P('apt-studio', 'apt-bathroom', 'apt-kitchen', 'apt-study'), rating: 4.7, reviews: 29, verified: 'Visited 1 Nov', left: 3,
+    beds: 1, baths: 1, photos: P('cover-lagos-vi', 'apt-bathroom', 'apt-kitchen', 'apt-study'), rating: 4.7, reviews: 29, verified: 'Visited 1 Nov', left: 3,
     perks: ['Air conditioning', 'Wi-Fi included', 'Cleaner twice a week'],
   },
   {
     id: 'agbani-green-lodge', mode: 'law', place: 'agbani', title: 'Green Lodge self-contain', area: 'Agbani', type: 'Self-contain',
     price: 480000, unit: 'session', deposit: 80000, walk: 5, power: 'Grid + solar backup', water: 'Borehole', security: 'Gated',
-    beds: 1, baths: 1, photos: P('apt-studio', 'apt-bedroom', 'apt-bathroom', 'building-day'), rating: 4.5, reviews: 52, verified: 'Visited 30 Oct', left: 6,
+    beds: 1, baths: 1, photos: P('cover-agbani', 'apt-bedroom', 'apt-bathroom', 'building-day'), rating: 4.5, reviews: 52, verified: 'Visited 30 Oct', left: 6,
     perks: ['Study desk', 'Wardrobe', 'Prepaid meter'],
   },
   {
     id: 'kano-court', mode: 'law', place: 'kano', title: 'Bompai Court 1-bed', area: 'Bompai, Kano', type: '1-bed flat',
     price: 560000, unit: 'session', deposit: 90000, drive: 7, power: 'Grid + generator', water: 'Borehole', security: 'Gated, guard',
-    beds: 1, baths: 1, photos: P('apt-living', 'apt-bedroom', 'apt-kitchen', 'apt-bathroom'), rating: 4.6, reviews: 18, verified: 'Visited 25 Oct', left: 5,
+    beds: 1, baths: 1, photos: P('cover-kano', 'apt-bedroom', 'apt-kitchen', 'apt-bathroom'), rating: 4.6, reviews: 18, verified: 'Visited 25 Oct', left: 5,
     perks: ['Private kitchen', 'Parking', 'Water heater'],
   },
   {
     id: 'ph-campus-studio', mode: 'law', place: 'portharcourt', title: 'Rumuibekwe studio', area: 'Port Harcourt', type: 'Studio',
     price: 720000, unit: 'session', deposit: 120000, walk: 10, power: 'Solar + inverter', water: 'Borehole', security: 'Gated',
-    beds: 1, baths: 1, photos: P('apt-studio', 'apt-study', 'apt-bathroom', 'apt-kitchen'), rating: 4.7, reviews: 22, verified: 'Visited 2 Nov', left: 3,
+    beds: 1, baths: 1, photos: P('cover-ph-campus', 'apt-study', 'apt-bathroom', 'apt-kitchen'), rating: 4.7, reviews: 22, verified: 'Visited 2 Nov', left: 3,
     perks: ['Study desk', 'Wi-Fi ready', 'Kitchenette'],
   },
   {
     id: 'yenagoa-river', mode: 'law', place: 'yenagoa', title: 'Riverside room', area: 'Yenagoa', type: 'Self-contain',
     price: 420000, unit: 'session', deposit: 70000, walk: 12, power: 'Grid + generator', water: 'Borehole', security: 'Gated',
-    beds: 1, baths: 1, photos: P('apt-bedroom', 'apt-bathroom', 'apt-study', 'building-day'), rating: 4.4, reviews: 14, verified: 'Visited 20 Oct', left: 4,
+    beds: 1, baths: 1, photos: P('cover-yenagoa', 'apt-bathroom', 'apt-study', 'building-day'), rating: 4.4, reviews: 14, verified: 'Visited 20 Oct', left: 4,
     perks: ['Wardrobe', 'Study desk'],
   },
   {
     id: 'yola-sahel', mode: 'law', place: 'yola', title: 'Sahel House self-contain', area: 'Jimeta, Yola', type: 'Self-contain',
     price: 380000, unit: 'session', deposit: 60000, drive: 8, power: 'Solar', water: 'Borehole', security: 'Gated',
-    beds: 1, baths: 1, photos: P('apt-studio', 'apt-bedroom', 'apt-bathroom', 'apt-kitchen'), rating: 4.5, reviews: 11, verified: 'Visited 18 Oct', left: 5,
+    beds: 1, baths: 1, photos: P('cover-yola', 'apt-bedroom', 'apt-bathroom', 'apt-kitchen'), rating: 4.5, reviews: 11, verified: 'Visited 18 Oct', left: 5,
     perks: ['Ceiling fan', 'Study desk'],
   },
   {
@@ -114,19 +114,19 @@ export const stays: Stay[] = [
   {
     id: 'abuja-maitama', mode: 'short', place: 'abuja', title: 'Maitama Garden flat', area: 'Maitama, Abuja', type: '1-bed',
     price: 85000, unit: 'night', deposit: 0, drive: 6, power: '24h, inverter', water: 'Treated, 24h', security: 'Gated, CCTV',
-    beds: 1, baths: 1, photos: P('apt-living', 'apt-bedroom', 'apt-kitchen', 'apt-bathroom'), rating: 4.8, reviews: 54, verified: 'Visited 2 Nov', left: 3,
+    beds: 1, baths: 1, photos: P('cover-maitama', 'apt-bedroom', 'apt-kitchen', 'apt-bathroom'), rating: 4.8, reviews: 54, verified: 'Visited 2 Nov', left: 3,
     perks: ['Workspace', 'Fast Wi-Fi', 'Smart TV', 'Free parking'],
   },
   {
     id: 'abuja-wuse-loft', mode: 'short', place: 'abuja', title: 'Wuse 2 loft', area: 'Wuse 2, Abuja', type: 'Studio loft',
     price: 62000, unit: 'night', deposit: 0, drive: 3, power: '24h solar', water: 'Treated', security: 'Access card',
-    beds: 1, baths: 1, photos: P('apt-studio', 'apt-luxury', 'apt-bathroom', 'apt-kitchen'), rating: 4.7, reviews: 36, verified: 'Visited 6 Nov', left: 4,
+    beds: 1, baths: 1, photos: P('cover-wuse-loft', 'apt-luxury', 'apt-bathroom', 'apt-kitchen'), rating: 4.7, reviews: 36, verified: 'Visited 6 Nov', left: 4,
     perks: ['Fast Wi-Fi', 'Smart TV', 'Kitchenette'],
   },
   {
     id: 'ph-gra', mode: 'short', place: 'ph', title: 'GRA Phase 2 apartment', area: 'Old GRA, Port Harcourt', type: '2-bed',
     price: 70000, unit: 'night', deposit: 0, drive: 5, power: '24h, generator', water: 'Treated', security: 'Gated, guard',
-    beds: 2, baths: 2, photos: P('apt-living', 'apt-bedroom', 'apt-kitchen', 'apt-bathroom'), rating: 4.6, reviews: 19, verified: 'Visited 29 Oct', left: 2,
+    beds: 2, baths: 2, photos: P('cover-ph-gra', 'apt-bedroom', 'apt-kitchen', 'apt-bathroom'), rating: 4.6, reviews: 19, verified: 'Visited 29 Oct', left: 2,
     perks: ['Fast Wi-Fi', 'Smart TV', 'Free parking'],
   },
 ]
